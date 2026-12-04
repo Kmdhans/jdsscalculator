@@ -226,6 +226,13 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 @media (min-width: 720px) {
   .page {
     padding-top: 28px;
@@ -233,5 +240,174 @@ button:focus-visible {
 
   h1 {
     font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 719px) {
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 0;
+  }
+
+  .page {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100% - 12px));
+    padding: max(6px, env(safe-area-inset-top)) 0 max(6px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  .mast {
+    flex: none;
+    margin-bottom: 6px;
+  }
+
+  .lede,
+  .scale,
+  .attendance .eyebrow {
+    display: none;
+  }
+
+  .hint {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.68rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  h1 {
+    font-size: 1.12rem;
+  }
+
+  h2,
+  h3 {
+    overflow: hidden;
+    font-size: 0.9rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #app {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #calculator {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rows {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .products {
+    flex: 6;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .attendance {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .attendance,
+  .products li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: 2px 8px;
+    box-shadow: none;
+  }
+
+  .products li {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .line-top {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .line-top > div {
+    min-width: 0;
+  }
+
+  .line-pay {
+    font-size: 0.95rem;
+  }
+
+  .slider {
+    margin-top: 0;
+    column-gap: 8px;
+  }
+
+  .slider output {
+    min-width: 1.8rem;
+    font-size: 1rem;
+  }
+
+  input[type="range"] {
+    height: 22px;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border-width: 2px;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+  }
+
+  .total-bar {
+    position: static;
+    flex: none;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 8px 10px;
+  }
+
+  .total-value {
+    font-size: 1.2rem;
+  }
+
+  button {
+    padding: 7px 12px;
+    font-size: 0.85rem;
   }
 }

@@ -73,30 +73,36 @@ function render(config) {
 
   app.innerHTML = `
     <form id="calculator">
-      <section class="attendance" aria-labelledby="attendance-title">
-        <div class="line-top">
-          <div>
-            <p class="eyebrow">Attendance</p>
-            <h2 id="attendance-title">${attendance.label}</h2>
-            <p class="hint">${formatMoney(attendance.daySalary)} day salary</p>
+      <div class="rows">
+        <section class="attendance" aria-labelledby="attendance-title">
+          <div class="line-top">
+            <div>
+              <p class="eyebrow">Attendance</p>
+              <h2 id="attendance-title">${attendance.label}</h2>
+              <p class="hint">${formatMoney(attendance.daySalary)} day salary</p>
+            </div>
+            <p class="line-pay" id="attendance-payout">₹0</p>
           </div>
-          <p class="line-pay" id="attendance-payout">₹0</p>
-        </div>
-        ${sliderMarkup(
-          "attendance-days",
-          `Days attended for ${attendance.label}`,
-          attendance.min,
-          attendance.max,
-          attendance.defaultDays
-        )}
-      </section>
-      <ul class="products">${items}</ul>
+          ${sliderMarkup(
+            "attendance-days",
+            `Days attended for ${attendance.label}`,
+            attendance.min,
+            attendance.max,
+            attendance.defaultDays
+          )}
+        </section>
+        <ul class="products">${items}</ul>
+      </div>
       <footer class="total-bar">
         <div>
           <p class="total-label">Total Projected Payout</p>
           <p class="total-value" id="total">₹0</p>
         </div>
-        <button type="button" id="reset">Reset</button>
+        <div class="actions">
+          <button type="button" id="reset">Reset</button>
+          <button type="button" id="save">Save</button>
+          <button type="button" id="share" hidden>Share</button>
+        </div>
       </footer>
     </form>
   `;
@@ -143,6 +149,148 @@ function render(config) {
       inputs[index].value = String(line.defaultCount);
     });
     recalculate();
+  });
+
+  function figures() {
+    const days = countFrom(daysInput);
+    const salary = days * attendance.daySalary;
+    const lines = config.lines.map((line, index) => {
+      const count = countFrom(inputs[index]);
+      const eligible = count * line.point;
+      return {
+        product: line.product,
+        count,
+        eligible,
+        payout: eligible * line.amountPerPoint,
+      };
+    });
+    const totalAmount = salary + lines.reduce((sum, line) => sum + line.payout, 0);
+    return { days, salary, lines, totalAmount };
+  }
+
+  function fitText(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let trimmed = text;
+    while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
+      trimmed = trimmed.slice(0, -1);
+    }
+    return `${trimmed}…`;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function payoutBlob() {
+    const data = figures();
+    const width = 1080;
+    const margin = 48;
+    const rowGap = 16;
+    const rowH = 108;
+    const headerH = 168;
+    const totalH = 128;
+    const rowCount = 1 + data.lines.length;
+    const height = headerH + rowCount * rowH + rowCount * rowGap + totalH + margin;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    const contentW = width - margin * 2;
+
+    ctx.fillStyle = "#f6f1e8";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#9a4b12";
+    ctx.font = "700 26px Segoe UI, system-ui, sans-serif";
+    ctx.fillText("JDSS", margin, 62);
+    ctx.fillStyle = "#1c1915";
+    ctx.font = "700 48px Segoe UI, system-ui, sans-serif";
+    ctx.fillText(fitText(ctx, config.title, contentW), margin, 118);
+
+    let y = headerH;
+
+    function card(name, detail, amount, dark) {
+      const h = dark ? totalH : rowH;
+      ctx.fillStyle = dark ? "#1f3d34" : "#fffdf8";
+      roundRect(ctx, margin, y, contentW, h, 18);
+      ctx.fill();
+      if (!dark) {
+        ctx.strokeStyle = "#e4dccf";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      const textMax = contentW - 300;
+      ctx.textAlign = "left";
+      ctx.fillStyle = dark ? "#f6f3ec" : "#1c1915";
+      ctx.font = "700 34px Segoe UI, system-ui, sans-serif";
+      ctx.fillText(fitText(ctx, name, textMax), margin + 28, y + (dark ? 78 : 46));
+      if (!dark) {
+        ctx.font = "26px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = "#5e584f";
+        ctx.fillText(fitText(ctx, detail, textMax), margin + 28, y + 84);
+      }
+      ctx.textAlign = "right";
+      ctx.fillStyle = dark ? "#f6f3ec" : "#1c1915";
+      ctx.font = dark
+        ? "700 48px Segoe UI, system-ui, sans-serif"
+        : "700 34px Segoe UI, system-ui, sans-serif";
+      ctx.fillText(formatMoney(amount), width - margin - 28, y + (dark ? 78 : 66));
+      ctx.textAlign = "left";
+      y += h + rowGap;
+    }
+
+    card(
+      attendance.label,
+      `${formatNumber(data.days)} days · ${formatMoney(attendance.daySalary)} each`,
+      data.salary,
+      false
+    );
+    data.lines.forEach((line) => {
+      card(line.product, `${formatNumber(line.count)} · ${formatNumber(line.eligible)} pts`, line.payout, false);
+    });
+    card("Total projected payout", "", data.totalAmount, true);
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.querySelector("#save").addEventListener("click", async () => {
+    downloadBlob(await payoutBlob(), "jdss-payout.png");
+  });
+
+  const shareButton = document.querySelector("#share");
+  let canShare = false;
+  if (typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+    try {
+      const probe = new File([new Uint8Array([0])], "jdss-payout.png", { type: "image/png" });
+      canShare = navigator.canShare({ files: [probe] });
+    } catch {
+      canShare = false;
+    }
+  }
+  if (canShare) shareButton.hidden = false;
+
+  shareButton.addEventListener("click", async () => {
+    const blob = await payoutBlob();
+    const file = new File([blob], "jdss-payout.png", { type: "image/png" });
+    try {
+      await navigator.share({ files: [file], title: config.title });
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
   });
 
   recalculate();
