@@ -1,0 +1,72 @@
+{
+  "title": "JDSS-1 Incentive Calculator",
+  "attendance": {
+    "label": "No.of Days MNP Participated",
+    "daySalary": 220,
+    "defaultDays": 20,
+    "min": 0,
+    "max": 31
+  },
+  "lines": [
+    {
+      "id": "mnp-activation",
+      "product": "MNP Activation",
+      "kind": "points",
+      "point": 2,
+      "amountPerPoint": 75,
+      "min": 0,
+      "max": 100,
+      "defaultCount": 5
+    },
+    {
+      "id": "new-sim",
+      "product": "New Sim Actication",
+      "kind": "points",
+      "point": 1,
+      "amountPerPoint": 75,
+      "min": 0,
+      "max": 200,
+      "defaultCount": 20
+    },
+    {
+      "id": "fibre",
+      "product": "Fibre Activation / installation",
+      "kind": "points",
+      "point": 4,
+      "amountPerPoint": 75,
+      "min": 0,
+      "max": 100,
+      "defaultCount": 40
+    },
+    {
+      "id": "cocp-new",
+      "product": "COCP New sim",
+      "kind": "points",
+      "point": 2,
+      "amountPerPoint": 75,
+      "min": 0,
+      "max": 100,
+      "defaultCount": 10
+    },
+    {
+      "id": "cocp-mnp",
+      "product": "COCP MNP",
+      "kind": "points",
+      "point": 3,
+      "amountPerPoint": 75,
+      "min": 0,
+      "max": 100,
+      "defaultCount": 20
+    },
+    {
+      "id": "skyc",
+      "product": "SKYC SIM Delivered",
+      "kind": "points",
+      "point": 0.5,
+      "amountPerPoint": 50,
+      "min": 0,
+      "max": 200,
+      "defaultCount": 100
+    }
+  ]
+}
