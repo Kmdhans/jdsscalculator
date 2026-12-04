@@ -100,7 +100,6 @@ function render(config) {
         </div>
         <div class="actions">
           <button type="button" id="reset">Reset</button>
-          <button type="button" id="save">Save</button>
           <button type="button" id="share" hidden>Share</button>
         </div>
       </footer>
@@ -257,19 +256,6 @@ function render(config) {
 
     return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   }
-
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  document.querySelector("#save").addEventListener("click", async () => {
-    downloadBlob(await payoutBlob(), "jdss-payout.png");
-  });
 
   const shareButton = document.querySelector("#share");
   let canShare = false;
